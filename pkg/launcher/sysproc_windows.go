@@ -2,13 +2,8 @@
 
 package launcher
 
-import (
-	"os/exec"
-	"syscall"
-)
+import "os/exec"
 
-func setSysProcAttr(cmd *exec.Cmd) {
-	cmd.SysProcAttr = &syscall.SysProcAttr{
-		HideWindow: true,
-	}
-}
+// setSysProcAttr leaves GUI child window visibility untouched on Windows so
+// launching a GUI application does not force SW_HIDE on the child's first window.
+func setSysProcAttr(_ *exec.Cmd) {}

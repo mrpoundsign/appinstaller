@@ -18,6 +18,7 @@ import (
 	"syscall"
 
 	"github.com/mrpoundsign/appinstaller/internal/payloadarchive"
+	"github.com/mrpoundsign/appinstaller/internal/winproc"
 )
 
 const payloadStampFileName = ".payload-sha256"
@@ -105,6 +106,9 @@ func Run(cfg Config) (int, error) {
 
 	if err := cmd.Start(); err != nil {
 		return 1, fmt.Errorf("start %s: %w", exeName, err)
+	}
+	if cmd.Process != nil {
+		winproc.AllowSetForegroundWindow(cmd.Process.Pid)
 	}
 
 	sigChan := make(chan os.Signal, 1)

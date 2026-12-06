@@ -19,6 +19,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/mrpoundsign/appinstaller/internal/winproc"
 )
 
 const (
@@ -642,6 +644,9 @@ func ApplyAndRestart(verifiedAssetPath, targetExePath string, mode InstallMode, 
 		if err := cmd.Start(); err != nil {
 			return fmt.Errorf("launch silent updater: %w", err)
 		}
+		if cmd.Process != nil {
+			winproc.AllowSetForegroundWindow(cmd.Process.Pid)
+		}
 		if onQuit != nil {
 			onQuit()
 		}
@@ -656,6 +661,9 @@ func ApplyAndRestart(verifiedAssetPath, targetExePath string, mode InstallMode, 
 	cmd.Dir = filepath.Dir(targetExePath)
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("relaunch updated binary: %w", err)
+	}
+	if cmd.Process != nil {
+		winproc.AllowSetForegroundWindow(cmd.Process.Pid)
 	}
 
 	if onQuit != nil {

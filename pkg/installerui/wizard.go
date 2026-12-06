@@ -19,6 +19,7 @@ import (
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 
+	"github.com/mrpoundsign/appinstaller/internal/winproc"
 	"github.com/mrpoundsign/appinstaller/pkg/installer"
 )
 
@@ -74,7 +75,9 @@ func RunMain(spec installer.AppSpec, appIcon fyne.Resource) int {
 			exePath := filepath.Join(targetDir, spec.BinaryName)
 			cmd := exec.Command(exePath)
 			cmd.Dir = targetDir
-			_ = cmd.Start()
+			if err := cmd.Start(); err == nil && cmd.Process != nil {
+				winproc.AllowSetForegroundWindow(cmd.Process.Pid)
+			}
 		}
 		return 0
 	}
@@ -230,7 +233,9 @@ func showInstallWindow(a fyne.App, ins *installer.Installer, initialDir string, 
 					exePath := filepath.Join(targetDir, spec.BinaryName)
 					cmd := exec.Command(exePath)
 					cmd.Dir = targetDir
-					_ = cmd.Start()
+					if err := cmd.Start(); err == nil && cmd.Process != nil {
+						winproc.AllowSetForegroundWindow(cmd.Process.Pid)
+					}
 				}
 				w.Close()
 				a.Quit()
